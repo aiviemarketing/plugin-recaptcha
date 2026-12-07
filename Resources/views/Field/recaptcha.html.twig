@@ -2,14 +2,10 @@
 {% set type = 'hidden' %}
 {% set required = true %}
 
-{% set formName = formName|default('')|replace({'_': ''}) %}
-{% set hashedFormName = md5(formName) %}
-{% set siteKey = field.customParameters.siteKey %}
-{% set tagAction = field.customParameters.tagAction %}
-{% set locale = app.request.locale|slice(0, 2) %}
+{% set formName = formName|default('')|trim('_', 'left') %}
 
 {% set containerType = type|default('div-wrapper') %}
-{% set defaultInputClass = inputClass|default('input mautic-recaptcha-token') %}
+{% set defaultInputClass = inputClass|default('input') %}
 {% set containerClass = containerClass|default(containerType) %}
 
 {% set containerAttributes = htmlAttributesStringToArray(field.containerAttributes|default('')) %}
@@ -29,24 +25,19 @@
         </div>
     {% else %}
         {% set mauticFormInputId = 'mauticform_input_' ~ formName ~ '_' ~ id %}
-        
-        <script src="https://www.google.com/recaptcha/enterprise.js?render={{ siteKey }}&hl={{ locale }}&badge=bottomright" async></script>
-        <script src="{{ getAssetUrl('plugins/AivieRecaptchaBundle/Assets/js/get-token.js', null, null, true) }}"></script>
-        
-        <script type="text/javascript">
-            window.addEventListener('load', function() {
-                validateFormByRecaptcha('mauticform_{{ formName }}', '{{ siteKey }}', '{{ tagAction }}');
-            });
-        </script>
-        
         {% set inputAttributes = htmlAttributesStringToArray(field.inputAttributes|default()) %}
         {% set inputAttributes = inputAttributes|merge({
             'id': mauticFormInputId,
             'name': 'mauticform[' ~ field.alias ~ ']',
-            'class': inputAttributes.class|default([])|merge([defaultInputClass]),
+            'class': inputAttributes.class|default([])|merge([defaultInputClass, 'mautic-recaptcha-token']),
+            'data-recaptcha-site-key': field.customParameters.siteKey,
+            'data-recaptcha-action': field.customParameters.tagAction,
+            'data-recaptcha-locale': app.request.locale|slice(0, 2),
+            'data-recaptcha-retry-message': 'mautic.integration.recaptcha.retry_message'|trans,
         }) %}
         <input type="hidden" {{ _self.renderAttributes(inputAttributes) }}>
-        <span class="mauticform-errormsg" style="display: none;"></span>
+        <span class="mauticform-errormsg" role="alert" style="display: none;"></span>
+        <script src="{{ getAssetUrl('plugins/AivieRecaptchaBundle/Assets/js/get-token.js', null, null, true) }}"></script>
     {% endif %}
 </div>
 {% endif %}

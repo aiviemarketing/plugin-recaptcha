@@ -38,7 +38,7 @@ class RecaptchaClient
     public function verify(string $token, Field $field): bool
     {
         if (empty($token)) {
-            $this->logger->error('Recaptcha: Frontend token is empty. Should not be empty. There is something wrong with the JS frontend');
+            $this->logger->error('Recaptcha: Frontend token is empty. Form submission rejected without assessment.');
 
             return false;
         }
