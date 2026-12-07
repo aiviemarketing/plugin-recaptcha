@@ -26,7 +26,7 @@ class RecaptchaType extends AbstractType
                     'class'   => 'form-control',
                     'tooltip' => 'mautic.recaptcha.min.score.tooltip',
                 ],
-                'data'       => isset($options['data']['minScore']) ? (float) $options['data']['minScore'] : 0.8,
+                'data'       => isset($options['data']['minScore']) ? (float) $options['data']['minScore'] : 0.5,
             ]
         );
 
