@@ -1,6 +1,14 @@
 # Changelog
 
 
+### [7.2.9](https://github.com/aiviemarketing/aivie-recaptcha/compare/v7.2.8...v7.2.9) (2026-12-08)
+
+
+### Bug Fixes
+
+* **recaptcha:** fetch a fresh token before form submission ([0ae5309](https://github.com/aiviemarketing/aivie-recaptcha/commit/0ae530940412e211434cbb641e8f7852443940fb))
+* **recaptcha:** lower the default minimum score to 0.5 ([606850f](https://github.com/aiviemarketing/aivie-recaptcha/commit/606850f2a1ac004b59c935d80e1d8e85871edc80))
+
 ### [7.2.8](https://github.com/aiviemarketing/aivie-recaptcha/compare/v7.2.7...v7.2.8) (2026-11-24)
 
 
