@@ -1,6 +1,13 @@
 # Changelog
 
 
+### [7.2.10](https://github.com/aiviemarketing/aivie-recaptcha/compare/v7.2.9...v7.2.10) (2026-12-16)
+
+
+### Security
+
+* **repo:** use the latest matching Node.js in CI ([2dd2704](https://github.com/aiviemarketing/aivie-recaptcha/commit/2dd2704a3449949cbddbea066848570d522b65a2))
+
 ### [7.2.9](https://github.com/aiviemarketing/aivie-recaptcha/compare/v7.2.8...v7.2.9) (2026-12-08)
 
 
