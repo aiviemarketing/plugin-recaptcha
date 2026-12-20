@@ -1,6 +1,13 @@
 # Changelog
 
 
+### [7.2.11](https://github.com/aiviemarketing/aivie-recaptcha/compare/v7.2.10...v7.2.11) (2026-12-20)
+
+
+### Bug Fixes
+
+* **recaptcha:** restore preview submissions and show verification errors ([551c77e](https://github.com/aiviemarketing/aivie-recaptcha/commit/551c77e68e4409e02c381be818bb3d3615c8ad20))
+
 ### [7.2.10](https://github.com/aiviemarketing/aivie-recaptcha/compare/v7.2.9...v7.2.10) (2026-12-16)
 
 
