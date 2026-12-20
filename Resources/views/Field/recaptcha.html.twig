@@ -2,7 +2,7 @@
 {% set type = 'hidden' %}
 {% set required = true %}
 
-{% set formName = formName|default('')|trim('_', 'left') %}
+{% set formName = formName|default('') %}
 
 {% set containerType = type|default('div-wrapper') %}
 {% set defaultInputClass = inputClass|default('input') %}
@@ -24,7 +24,7 @@
             <label class="text-muted">{{ field.label|purify }}</label>
         </div>
     {% else %}
-        {% set mauticFormInputId = 'mauticform_input_' ~ formName ~ '_' ~ id %}
+        {% set mauticFormInputId = 'mauticform_input_' ~ formName|trim('_', 'left') ~ '_' ~ id %}
         {% set inputAttributes = htmlAttributesStringToArray(field.inputAttributes|default()) %}
         {% set inputAttributes = inputAttributes|merge({
             'id': mauticFormInputId,

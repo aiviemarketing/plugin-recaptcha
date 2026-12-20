@@ -155,9 +155,19 @@
             });
         });
 
-        if (form.dataset.mauticForm) {
+        const formName = form.dataset.mauticForm;
+        if (formName) {
+            // Cached form HTML can still use the old ID without the underscore after "mauticform".
+            // @todo remove fallback with version 8
+            const fieldAlias = input.name.match(/^mauticform\[(.+)\]$/)?.[1];
+            const container = input.parentElement;
+            const legacyContainerId = input.id.replace(/^mauticform_input_/, 'mauticform');
+            if (fieldAlias && legacyContainerId !== input.id && container?.id === legacyContainerId) {
+                container.id = `mauticform_${formName}_${fieldAlias}`;
+            }
+
             const callbacks = window.MauticFormCallback ??= {};
-            const formCallbacks = callbacks[form.dataset.mauticForm] ??= {};
+            const formCallbacks = callbacks[formName] ??= {};
             const onResponse = formCallbacks.onResponse;
             formCallbacks.onResponse = function (response) {
                 if (response.validationErrors || response.errorMessage) {
@@ -198,5 +208,9 @@
         }
     };
     window.AivieRecaptcha = { initialize };
+    // Mautic's preview renders the loader before the form fields.
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initialize, { once: true });
+    }
     initialize();
 }());

@@ -26,8 +26,11 @@ function createForm(id, { legacy = false } = {}) {
         },
     };
     const input = {
+        id: `mauticform_input_${id}_recaptcha`,
+        name: 'mauticform[recaptcha]',
         value: '',
         form,
+        parentElement: { id: `mauticform_${id}_recaptcha` },
         nextElementSibling: error,
         dataset: legacy ? {} : { recaptchaSiteKey: `key-${id}`, recaptchaAction: 'mautic_form', recaptchaLocale: 'de' },
     };
@@ -51,7 +54,7 @@ function createForm(id, { legacy = false } = {}) {
     return { form, input, error, submit, submissions };
 }
 
-function setup(forms, { callbacks = {}, loadScripts = true } = {}) {
+function setup(forms, { callbacks = {}, loadScripts = true, readyState = 'complete' } = {}) {
     const requests = [];
     const scripts = [];
     const intervals = [];
@@ -67,7 +70,10 @@ function setup(forms, { callbacks = {}, loadScripts = true } = {}) {
             },
         },
     };
+    const documentEvents = new EventTarget();
     const document = {
+        readyState,
+        addEventListener: documentEvents.addEventListener.bind(documentEvents),
         querySelectorAll: () => forms.map(({ input }) => input).filter(input => input.dataset.recaptchaSiteKey),
         getElementById: id => forms.find(({ form }) => form.id === id)?.form,
         createElement() {
@@ -95,8 +101,43 @@ function setup(forms, { callbacks = {}, loadScripts = true } = {}) {
     const evaluate = () => vm.runInContext(source, context);
     evaluate();
 
-    return { window, requests, scripts, intervals, timeouts, evaluate, advance: delay => { now += delay; } };
+    const finishParsing = () => {
+        document.readyState = 'interactive';
+        documentEvents.dispatchEvent(new Event('DOMContentLoaded'));
+    };
+
+    return { window, requests, scripts, intervals, timeouts, evaluate, finishParsing, advance: delay => { now += delay; } };
 }
+
+test('initializes a preview form parsed after the loader and shows errors when verification fails', async () => {
+    const forms = [];
+    const { finishParsing, requests } = setup(forms, { readyState: 'loading' });
+    const signup = createForm('preview');
+    forms.push(signup);
+    finishParsing();
+    await tick();
+
+    assert.equal(requests.length, 1);
+    requests[0].resolve('');
+    await tick();
+
+    const pending = signup.submit();
+    await tick();
+    requests[1].resolve('');
+    await pending;
+
+    assert.deepEqual(signup.submissions, []);
+    assert.match(signup.error.textContent, /Please try again/);
+    assert.equal(signup.error.style.display, 'block');
+});
+
+test('restores the field ID used by Mautic validation errors in cached forms', () => {
+    const signup = createForm('sign_up');
+    signup.input.parentElement.id = 'mauticformsign_up_recaptcha';
+    setup([signup]);
+
+    assert.equal(signup.input.parentElement.id, 'mauticform_sign_up_recaptcha');
+});
 
 test('loads Enterprise once per key and keeps token requests isolated across forms', async () => {
     const first = createForm('first');
